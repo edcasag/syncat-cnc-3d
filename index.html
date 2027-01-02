@@ -224,7 +224,7 @@ window.__ok=I.p.length;
 <script>
 // tres niveis: CNC > lista de acessorios (#acessorios) > acessorio em 3D (#di24, #hw...). Voltar sobe um nivel, igual ao voltar do navegador
 // acessorio novo = mais uma linha na lista e mais um arquivo em modulos/
-(()=>{const $=q=>document.querySelector(q),L=$('#acs'),cnc=[...document.querySelectorAll('body>main,body>aside')],ids=[...document.querySelectorAll('[data-abre]')].map(b=>b.dataset.abre),PG={'di24':5,'do24':5,'dio12-12':5,'tc3':6,'ax3':6};let q=null,aberto='',foco=null;
+(()=>{const $=q=>document.querySelector(q),L=$('#acs'),cnc=[...document.querySelectorAll('body>main,body>aside')],ids=[...document.querySelectorAll('[data-abre]')].map(b=>b.dataset.abre),PG={'di24':5,'do24':5,'dio12-12':5,'tc3':6,'ax3':6},VR={'di24':'13eddbea','do24':'0bdce7dc','dio12-12':'dcb7d596','tc3':'401cd5f3','ax3':'83870ef4','hw':'a4e1db6e'};let q=null,aberto='',foco=null;
 const cat=$('#cat'),ch=$('#cath'),fora=d=>d.addEventListener('click',e=>{if(e.target===d&&(e.clientX||e.clientY)){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});$('#cxh').onclick=()=>ch.close();fora(ch);
 const catalogo=()=>{if(aberto==='hw'){ch.showModal();ch.scrollTop=0}else{cat.showModal();const i=$('#ci').children[PG[aberto]];cat.scrollTop=0;if(i)cat.scrollTop=i.getBoundingClientRect().top-cat.getBoundingClientRect().top-8}};
 const tira=()=>{if(q)q.remove();q=null;aberto=''};
@@ -232,7 +232,7 @@ const monta=id=>{const D=window.MODULOS[id],m=JSON.parse($('script[type=importma
  q.onload=()=>q&&q.focus();q.title='SynCAT '+D.nome+' em 3D';q.srcdoc=$('#modelo').textContent.split('<\\/script').join('</scr'+'ipt').replace(/@@(TRES|INFO|BIN|ASIDE|NOME|SUB|VISTAS|DADOS)@@/g,(_,k)=>X[k])};
 const aviso=s=>{if(q)q.srcdoc='<body style="margin:0;height:100vh;display:grid;place-content:center;gap:14px;justify-items:center;background:#2f353c;color:#fff;font:16px Segoe UI,Arial,sans-serif">'+s+'</body>'};
 const abre=id=>{if(aberto===id)return;tira();aberto=id;q=document.createElement('iframe');q.id='hw';q.title='Acessório em 3D';document.body.append(q);if(window.MODULOS&&window.MODULOS[id])return monta(id);aviso('Carregando o modelo 3D…');
- const s=document.createElement('script');s.src='modulos/'+id+'.js';s.onload=()=>{if(aberto===id)monta(id)};s.onerror=()=>{s.remove();if(aberto===id)aviso('Não foi possível carregar o modelo 3D.<button onclick="parent.postMessage(\'volta\',\'*\')" style="font:inherit;padding:10px 16px;border:0;border-radius:6px;cursor:pointer">Voltar aos acessórios</button>')};document.head.append(s)};
+ const s=document.createElement('script');s.src='modulos/'+id+'.js?v='+VR[id];s.onload=()=>{if(aberto===id)monta(id)};s.onerror=()=>{s.remove();if(aberto===id)aviso('Não foi possível carregar o modelo 3D.<button onclick="parent.postMessage(\'volta\',\'*\')" style="font:inherit;padding:10px 16px;border:0;border-radius:6px;cursor:pointer">Voltar aos acessórios</button>')};document.head.append(s)};
 const mostra=()=>{for(const d of[cat,ch])if(d.open)d.close();const h=location.hash.slice(1),mod=ids.includes(h)?h:'',lis=h==='acessorios',era=aberto,ja=!L.hidden;window.__pausa=!!(mod||lis);cnc.forEach(e=>e.inert=!!(mod||lis));L.hidden=!(mod||lis);L.inert=!!mod;
  if(mod)abre(mod);else{tira();if(lis){const b=era&&$('[data-abre="'+era+'"]');(b||$('#acx')).focus({preventScroll:!!b})}else if(ja&&foco)foco.focus({preventScroll:true})}};
 const vai=h=>{history.pushState({n:((history.state&&history.state.n)||0)+1},'','#'+h);mostra()};
